@@ -4,7 +4,7 @@
 .ifndef CLASM_ARGS_INC
 .equ CLASM_ARGS_INC, 1
 
-.include "asm-mem/mem.inc"
+.include "mem/mem.inc"
 
 .equ CLASM_FLAG_CHAR, 0x2d
 
@@ -28,16 +28,16 @@
 1:
 .endm
 
-# Callable COMDAT functions (delegating string ops to asm-mem)
+# Callable COMDAT functions (delegating string ops to mem)
 .section .text.clasm_streq,"axG",@progbits,clasm_streq,comdat
 .globl clasm_streq
 clasm_streq:
-    jmp    asm_mem_streq
+    jmp    mem_streq
 
 .section .text.clasm_starts_with,"axG",@progbits,clasm_starts_with,comdat
 .globl clasm_starts_with
 clasm_starts_with:
-    jmp    asm_mem_starts_with
+    jmp    mem_starts_with
 
 .section .text.clasm_is_flag,"axG",@progbits,clasm_is_flag,comdat
 .globl clasm_is_flag
@@ -55,7 +55,7 @@ clasm_getenv:
     movq  %rdi, %r12
     movq  %rsi, %r13
     movq  %rsi, %rdi
-    call  asm_mem_strlen
+    call  mem_strlen
     movq  %rax, %r14
 1:
     movq  (%r12), %rdi

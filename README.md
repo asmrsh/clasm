@@ -20,7 +20,7 @@
 | Header | Macros / Constants | Description |
 | --- | --- | --- |
 | `clasm/args.inc` | `clasm_parse_argc_argv`, `clasm_strlen_body`, `clasm_streq_body`, `clasm_starts_with_body`, `clasm_is_flag_body` | `argc`/`argv` extraction, flag detection (`-f` / `--flag`), prefix & exact subcommand matching |
-| `clasm/ansi.inc` | `clasm_write_cstr` | NUL-terminated string output built on `asmr-std` syscalls |
+| `clasm/ansi.inc` | `clasm_write_cstr` | NUL-terminated string output built on `std` syscalls |
 
 ## Quick Start
 
@@ -36,6 +36,6 @@ asmr add clasm
 _start:
     clasm_parse_argc_argv       # %rdi = argc, %rsi = argv
     movq (%rsi), %r12           # argv[0]
-    clasm_write_cstr $ASMR_STD_STDOUT, %r12
-    asmr_std_exit $0
+    clasm_write_cstr $STD_STDOUT, %r12
+    std_exit $0
 ```
