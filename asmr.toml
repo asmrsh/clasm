@@ -1,6 +1,6 @@
 [package]
 name = "clasm"
-version = "0.2.0"
+version = "0.3.0"
 kind = "lib"
 include = "include"
 src = "src"
@@ -19,5 +19,5 @@ prefix = "clasm"
 
 [dependencies]
 sys-linux = "^0.1"
-asm-mem = "^0.1"
-asmr-std = "^0.3"
+asm-mem = "^0.2"
+asmr-std = "^0.4"

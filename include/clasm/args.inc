@@ -4,6 +4,8 @@
 .ifndef CLASM_ARGS_INC
 .equ CLASM_ARGS_INC, 1
 
+.include "asm-mem/mem.inc"
+
 .equ CLASM_FLAG_CHAR, 0x2d
 
 # Load argc -> %rdi, argv -> %rsi, envp -> %rdx at Linux _start entry
@@ -11,57 +13,6 @@
     movq (%rsp), %rdi
     leaq 8(%rsp), %rsi
     leaq 16(%rsp,%rdi,8), %rdx
-.endm
-
-# SysV AMD64 body: rdi = const char *s -> rax = length (excluding NUL)
-.macro clasm_strlen_body
-    xorq %rax, %rax
-1:
-    cmpb $0, (%rdi,%rax,1)
-    je   2f
-    incq %rax
-    jmp  1b
-2:
-.endm
-
-# SysV AMD64 body: rdi = const char *a, rsi = const char *b -> rax = 1 if equal else 0
-.macro clasm_streq_body
-1:
-    movzbl (%rdi), %eax
-    movzbl (%rsi), %ecx
-    cmpl   %ecx, %eax
-    jne    2f
-    testl  %eax, %eax
-    jz     3f
-    incq   %rdi
-    incq   %rsi
-    jmp    1b
-2:
-    xorl   %eax, %eax
-    jmp    4f
-3:
-    movl   $1, %eax
-4:
-.endm
-
-# SysV AMD64 body: rdi = const char *s, rsi = const char *prefix -> rax = 1 if starts with prefix else 0
-.macro clasm_starts_with_body
-1:
-    movzbl (%rsi), %ecx
-    testl  %ecx, %ecx
-    jz     3f
-    movzbl (%rdi), %eax
-    cmpl   %ecx, %eax
-    jne    2f
-    incq   %rdi
-    incq   %rsi
-    jmp    1b
-2:
-    xorl   %eax, %eax
-    jmp    4f
-3:
-    movl   $1, %eax
-4:
 .endm
 
 # SysV AMD64 body: rdi = const char *arg -> rax = 1 if arg starts with '-' and has len > 1 else 0
@@ -77,18 +28,16 @@
 1:
 .endm
 
-# Callable COMDAT functions
+# Callable COMDAT functions (delegating string ops to asm-mem)
 .section .text.clasm_streq,"axG",@progbits,clasm_streq,comdat
 .globl clasm_streq
 clasm_streq:
-    clasm_streq_body
-    ret
+    jmp    asm_mem_streq
 
 .section .text.clasm_starts_with,"axG",@progbits,clasm_starts_with,comdat
 .globl clasm_starts_with
 clasm_starts_with:
-    clasm_starts_with_body
-    ret
+    jmp    asm_mem_starts_with
 
 .section .text.clasm_is_flag,"axG",@progbits,clasm_is_flag,comdat
 .globl clasm_is_flag
@@ -106,7 +55,7 @@ clasm_getenv:
     movq  %rdi, %r12
     movq  %rsi, %r13
     movq  %rsi, %rdi
-    clasm_strlen_body
+    call  asm_mem_strlen
     movq  %rax, %r14
 1:
     movq  (%r12), %rdi
