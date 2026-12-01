@@ -5,7 +5,7 @@ kind = "lib"
 include = "include"
 src = "src"
 license = "MIT"
-repository = "LIghtJUNction/clasm"
+repository = "asmrsh/clasm"
 description = "General-purpose CLI framework for x86_64 Linux GAS assembly (argc/argv parsing, flag & subcommand matching, ANSI output)"
 
 [target]
