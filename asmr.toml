@@ -18,4 +18,6 @@ assembler = ["gas"]
 prefix = "clasm"
 
 [dependencies]
-asmr-std = "^0.1"
+sys-linux = "^0.1"
+asm-mem = "^0.1"
+asmr-std = "^0.3"
