@@ -1,0 +1,21 @@
+[package]
+name = "clasm"
+version = "0.1.0"
+kind = "lib"
+include = "include"
+src = "src"
+license = "MIT"
+repository = "LIghtJUNction/clasm"
+description = "General-purpose CLI framework for x86_64 Linux GAS assembly (argc/argv parsing, flag & subcommand matching, ANSI output)"
+
+[target]
+arch = ["x86_64"]
+abi = ["sysv"]
+os = ["linux"]
+assembler = ["gas"]
+
+[exports]
+prefix = "clasm"
+
+[dependencies]
+asmr-std = "^0.1"
