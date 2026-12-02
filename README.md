@@ -39,3 +39,7 @@ _start:
     clasm_write_cstr $STD_STDOUT, %r12
     std_exit $0
 ```
+
+## Documentation
+
+[Project documentation](https://asmrsh.github.io/clasm/) is generated from the package manifest and assembly source. Run `asmr docs` to open the same reference locally.
