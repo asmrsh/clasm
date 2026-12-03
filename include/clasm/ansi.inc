@@ -10,13 +10,16 @@
 .include "std/io.inc"
 .include "clasm/args.inc"
 
-# Write a NUL-terminated string in register `ptr_reg` to file descriptor `fd`
+# Write a NUL-terminated string in a register other than %rsp to fd.
+# mem_strlen preserves %rsi (the string) and %rdx (the descriptor).
 .macro clasm_write_cstr fd, ptr_reg
-    movq \ptr_reg, %rdi
-    clasm_strlen_body
-    movq %rax, %rdx
+    pushq \fd
     movq \ptr_reg, %rsi
-    movq \fd, %rdi
+    movq %rsi, %rdi
+    popq %rdx
+    call mem_strlen
+    movq %rdx, %rdi
+    movq %rax, %rdx
     movq $STD_SYS_WRITE, %rax
     syscall
 .endm

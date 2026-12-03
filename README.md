@@ -19,7 +19,7 @@
 
 | Header | Macros / Constants | Description |
 | --- | --- | --- |
-| `clasm/args.inc` | `clasm_parse_argc_argv`, `clasm_strlen_body`, `clasm_streq_body`, `clasm_starts_with_body`, `clasm_is_flag_body` | `argc`/`argv` extraction, flag detection (`-f` / `--flag`), prefix & exact subcommand matching |
+| `clasm/args.inc` | `clasm_parse_argc_argv`, `clasm_is_flag_body`, `clasm_streq`, `clasm_starts_with` | `argc`/`argv` extraction, flag detection (`-f` / `--flag`), prefix & exact subcommand matching |
 | `clasm/ansi.inc` | `clasm_write_cstr` | NUL-terminated string output built on `std` syscalls |
 
 ## Quick Start
