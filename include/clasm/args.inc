@@ -4,6 +4,8 @@
 .ifndef CLASM_ARGS_INC
 .equ CLASM_ARGS_INC, 1
 
+.include "gas-macros/elf.inc"
+
 .include "mem/mem.inc"
 
 .equ CLASM_FLAG_CHAR, 0x2d
@@ -29,24 +31,24 @@
 .endm
 
 # Callable COMDAT functions (delegating string ops to mem)
-.section .text.clasm_streq,"axG",@progbits,clasm_streq,comdat
+.gas_comdat clasm_streq
 .globl clasm_streq
 clasm_streq:
     jmp    mem_streq
 
-.section .text.clasm_starts_with,"axG",@progbits,clasm_starts_with,comdat
+.gas_comdat clasm_starts_with
 .globl clasm_starts_with
 clasm_starts_with:
     jmp    mem_starts_with
 
-.section .text.clasm_is_flag,"axG",@progbits,clasm_is_flag,comdat
+.gas_comdat clasm_is_flag
 .globl clasm_is_flag
 clasm_is_flag:
     clasm_is_flag_body
     ret
 
 # rdi = char **envp, rsi = "KEY=" -> rax = pointer to value or 0
-.section .text.clasm_getenv,"axG",@progbits,clasm_getenv,comdat
+.gas_comdat clasm_getenv
 .globl clasm_getenv
 clasm_getenv:
     pushq %r12
@@ -80,7 +82,7 @@ clasm_getenv:
     ret
 
 # rdi = argc, rsi = argv, rdx = flag_cstr -> rax = 1 if present else 0
-.section .text.clasm_has_flag,"axG",@progbits,clasm_has_flag,comdat
+.gas_comdat clasm_has_flag
 .globl clasm_has_flag
 clasm_has_flag:
     pushq %r12
@@ -114,7 +116,7 @@ clasm_has_flag:
     ret
 
 # rdi = argc, rsi = argv, rdx = opt_cstr (e.g. "--assembler") -> rax = next arg ptr or 0
-.section .text.clasm_get_opt,"axG",@progbits,clasm_get_opt,comdat
+.gas_comdat clasm_get_opt
 .globl clasm_get_opt
 clasm_get_opt:
     pushq %r12

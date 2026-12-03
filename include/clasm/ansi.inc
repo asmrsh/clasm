@@ -4,6 +4,8 @@
 .ifndef CLASM_ANSI_INC
 .equ CLASM_ANSI_INC, 1
 
+.include "gas-macros/elf.inc"
+
 .include "std/syscall.inc"
 .include "std/io.inc"
 .include "clasm/args.inc"
@@ -19,13 +21,13 @@
     syscall
 .endm
 
-.section .rodata.clasm_ansi_str,"aG",@progbits,clasm_ansi_str,comdat
+.gas_rodata_comdat clasm_ansi_str
 .Lclasm_ok_pfx:  .asciz "\033[32m✓\033[0m "
 .Lclasm_err_pfx: .asciz "\033[31m✗\033[0m "
 .Lclasm_nl:      .asciz "\n"
 
 # rdi = cstr message -> prints "✓ <msg>\n" to stdout
-.section .text.clasm_print_ok,"axG",@progbits,clasm_print_ok,comdat
+.gas_comdat clasm_print_ok
 .globl clasm_print_ok
 clasm_print_ok:
     pushq %rdi
@@ -37,7 +39,7 @@ clasm_print_ok:
     jmp   std_print
 
 # rdi = cstr message -> prints "✗ <msg>\n" to stderr
-.section .text.clasm_print_err,"axG",@progbits,clasm_print_err,comdat
+.gas_comdat clasm_print_err
 .globl clasm_print_err
 clasm_print_err:
     pushq %rdi
