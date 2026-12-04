@@ -18,6 +18,24 @@
     leaq 16(%rsp,%rdi,8), %rdx
 .endm
 
+# Route one C-string argument. These are prefix checks for short and long help/version forms.
+# asmr-api: in: argument pointer register and five branch labels | clobber: flags | ret: branches to help, version, positional, other_short or other_long
+.macro clasm_help_version_prefix arg, help, version, positional, other_short, other_long
+    cmpb  $'-', 0(\arg)
+    jne   \positional
+    cmpb  $'h', 1(\arg)
+    je    \help
+    cmpb  $'V', 1(\arg)
+    je    \version
+    cmpb  $'-', 1(\arg)
+    jne   \other_short
+    cmpb  $'h', 2(\arg)
+    je    \help
+    cmpb  $'v', 2(\arg)
+    je    \version
+    jmp   \other_long
+.endm
+
 # SysV AMD64 body: rdi = const char *arg -> rax = 1 if arg starts with '-' and has len > 1 else 0
 .macro clasm_is_flag_body
     xorl   %eax, %eax

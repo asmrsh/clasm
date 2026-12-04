@@ -22,6 +22,12 @@
 | `clasm/args.inc` | `clasm_parse_argc_argv`, `clasm_is_flag_body`, `clasm_streq`, `clasm_starts_with` | `argc`/`argv` extraction, flag detection (`-f` / `--flag`), prefix & exact subcommand matching |
 | `clasm/ansi.inc` | `clasm_write_cstr` | NUL-terminated string output built on `std` syscalls |
 
+Call `clasm_help_version_prefix %rdi, .Lhelp, .Lversion, .Lpositional, .Lshort, .Llong`
+to route the current argument without changing registers. It recognizes prefixes
+`-h`, `-V`, `--h`, and `--v`. The other three labels handle positional arguments,
+other single-dash options, and other double-dash options. The macro is an
+independent sparse export in new packages built from this source.
+
 ## Quick Start
 
 ```bash
