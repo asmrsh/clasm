@@ -27,6 +27,7 @@ gas-macros = "0.1.9"
 [reuse]
 bundle = true
 constant_prefixes = ["CLASM_"]
+code_fingerprints = true
 
 [reuse.includes]
 "gas-macros/elf.inc" = [".gas_comdat", ".gas_rodata_comdat"]
