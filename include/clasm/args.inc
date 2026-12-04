@@ -49,26 +49,25 @@
 1:
 .endm
 
+.globl clasm_streq, clasm_starts_with, clasm_is_flag, clasm_getenv, clasm_has_flag
+.globl clasm_get_opt
+
 # Callable COMDAT functions (delegating string ops to mem)
 .gas_comdat clasm_streq
-.globl clasm_streq
 clasm_streq: # asmr-api: in: rdi, rsi | clobber: rax, rcx, rsi, rdi | ret: rax
     jmp    mem_streq
 
 .gas_comdat clasm_starts_with
-.globl clasm_starts_with
 clasm_starts_with: # asmr-api: in: rdi, rsi | clobber: rax, rcx, rsi, rdi | ret: rax
     jmp    mem_starts_with
 
 .gas_comdat clasm_is_flag
-.globl clasm_is_flag
 clasm_is_flag: # asmr-api: in: rdi | clobber: rax | ret: rax
     clasm_is_flag_body
     ret
 
 # rdi = char **envp, rsi = "KEY=" -> rax = pointer to value or 0
 .gas_comdat clasm_getenv
-.globl clasm_getenv
 clasm_getenv:
     gas_push r12, r13, r14
     movq  %rdi, %r12
@@ -129,7 +128,6 @@ clasm_getenv:
 
 # rdi = argc, rsi = argv, rdx = flag_cstr -> rax = 1 if present else 0
 .gas_comdat clasm_has_flag
-.globl clasm_has_flag
 clasm_has_flag:
     clasm_find_argv 0
 1:
@@ -139,7 +137,6 @@ clasm_has_flag:
 
 # rdi = argc, rsi = argv, rdx = opt_cstr (e.g. "--assembler") -> rax = next arg ptr or 0
 .gas_comdat clasm_get_opt
-.globl clasm_get_opt
 clasm_get_opt:
     clasm_find_argv 1
 1:
