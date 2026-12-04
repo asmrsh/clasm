@@ -23,6 +23,13 @@ argv: .quad message, option, message, dangling
     jne .Lfail
 .endm
 
+.macro find_arg function, flag
+    movl $4, %edi
+    leaq argv(%rip), %rsi
+    leaq \flag(%rip), %rdx
+    call \function
+.endm
+
 .globl _start
 _start:
     leaq message(%rip), %rax
@@ -30,25 +37,16 @@ _start:
     clasm_write_cstr %rsi, %rax
     cmpq $message_len, %rax
     jne .Lfail
-    movl $4, %edi
-    leaq argv(%rip), %rsi
-    leaq option(%rip), %rdx
-    call clasm_get_opt
+    find_arg clasm_get_opt, option
     leaq message(%rip), %rcx
     cmpq %rcx, %rax
     jne .Lfail
 
-    movl $4, %edi
-    leaq argv(%rip), %rsi
-    leaq dangling(%rip), %rdx
-    call clasm_get_opt
+    find_arg clasm_get_opt, dangling
     testq %rax, %rax
     jnz .Lfail
 
-    movl $4, %edi
-    leaq argv(%rip), %rsi
-    leaq dangling(%rip), %rdx
-    call clasm_has_flag
+    find_arg clasm_has_flag, dangling
     cmpq $1, %rax
     jne .Lfail
 
@@ -61,18 +59,10 @@ _start:
 
 .Lroute:
     clasm_help_version_prefix %rdi, .Lhelp, .Lversion, .Lpositional, .Lshort, .Llong
-.Lhelp:
-    movl $1, %eax
+.set .Lroute_value, 1
+.irp route, help, version, positional, short, long
+.L\route:
+    movl $.Lroute_value, %eax
     ret
-.Lversion:
-    movl $2, %eax
-    ret
-.Lpositional:
-    movl $3, %eax
-    ret
-.Lshort:
-    movl $4, %eax
-    ret
-.Llong:
-    movl $5, %eax
-    ret
+    .set .Lroute_value, .Lroute_value + 1
+.endr
