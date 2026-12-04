@@ -26,6 +26,7 @@
 
 # Keep three writes and return the result of writing the trailing newline.
 .macro clasm_print_line fd, text
+    pushq %r12
     movq  %rdi, %r12
     movl  $\fd, %edi
     leaq  \text(%rip), %rsi
@@ -40,6 +41,8 @@
     movl  $\fd, %edi
     leaq  \text\()_end(%rip), %rsi
     movl  $1, %edx
+    popq  %r12
+    jmp   std_write_all
 .endm
 
 .gas_rodata_comdat clasm_print_ok
@@ -50,10 +53,7 @@
 .gas_comdat clasm_print_ok
 .globl clasm_print_ok
 clasm_print_ok:
-    pushq %r12
     clasm_print_line STD_STDOUT, .Lclasm_ok
-    popq  %r12
-    jmp   std_write_all
 
 .gas_rodata_comdat clasm_print_err
 .Lclasm_err:     .ascii "\033[31m✗\033[0m "
@@ -63,10 +63,7 @@ clasm_print_ok:
 .gas_comdat clasm_print_err
 .globl clasm_print_err
 clasm_print_err:
-    pushq %r12
     clasm_print_line STD_STDERR, .Lclasm_err
-    popq  %r12
-    jmp   std_write_all
 
 .purgem clasm_print_line
 .text
