@@ -78,8 +78,10 @@ clasm_getenv:
     gas_pop r14, r13, r12
     ret
 
-# Locate an exact match in argv. Reserve trailing slots for option values.
-.macro clasm_find_argv trailing, found, missing
+# Search argv with trailing value slots reserved. Jump to 1f on a match or 2f on a miss.
+.macro clasm_find_argv trailing
+    gas_push r12, r13, r14, r15
+    subq  $8, %rsp
     movq  %rdi, %r12
     movq  %rsi, %r13
     movq  %rdx, %r14
@@ -87,50 +89,47 @@ clasm_getenv:
 1:
     leaq  \trailing(%r15), %rax
     cmpq  %r12, %rax
-    jge   \missing
+    jge   2f
     movq  (%r13,%r15,8), %rdi
     movq  %r14, %rsi
     call  mem_streq
     testl %eax, %eax
-    jnz   \found
+    jnz   1f
     incq  %r15
     jmp   1b
+.endm
+
+# Keep the caller's result on success or return zero for a missing argument.
+.macro clasm_finish_argv
+    jmp   3f
+2:
+    xorl  %eax, %eax
+3:
+    addq  $8, %rsp
+    gas_pop r15, r14, r13, r12
 .endm
 
 # rdi = argc, rsi = argv, rdx = flag_cstr -> rax = 1 if present else 0
 .gas_comdat clasm_has_flag
 .globl clasm_has_flag
 clasm_has_flag:
-    gas_push r12, r13, r14, r15
-    subq  $8, %rsp
-    clasm_find_argv 0, 1f, 2f
+    clasm_find_argv 0
 1:
     movl  $1, %eax
-    jmp   3f
-2:
-    xorl  %eax, %eax
-3:
-    addq  $8, %rsp
-    gas_pop r15, r14, r13, r12
+    clasm_finish_argv
     ret
 
 # rdi = argc, rsi = argv, rdx = opt_cstr (e.g. "--assembler") -> rax = next arg ptr or 0
 .gas_comdat clasm_get_opt
 .globl clasm_get_opt
 clasm_get_opt:
-    gas_push r12, r13, r14, r15
-    subq  $8, %rsp
-    clasm_find_argv 1, 1f, 2f
+    clasm_find_argv 1
 1:
     movq  8(%r13,%r15,8), %rax
-    jmp   3f
-2:
-    xorl  %eax, %eax
-3:
-    addq  $8, %rsp
-    gas_pop r15, r14, r13, r12
+    clasm_finish_argv
     ret
 
 .purgem clasm_find_argv
+.purgem clasm_finish_argv
 .text
 .endif
