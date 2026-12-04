@@ -18,11 +18,19 @@ assembler = ["gas"]
 prefix = "clasm"
 
 [dependencies]
-linux = "^0.2"
-mem = "^0.3"
-std = "^0.5"
-gas-macros = "^0.1.3"
+
+[release.dependencies]
+mem = "0.3.1"
+std = "0.5.5"
+gas-macros = "0.1.9"
 
 [reuse]
 bundle = true
 constant_prefixes = ["CLASM_"]
+
+[reuse.includes]
+"gas-macros/elf.inc" = [".gas_comdat", ".gas_rodata_comdat"]
+"gas-macros/stack.inc" = ["gas_push", "gas_pop"]
+"mem/mem.inc" = ["mem_starts_with", "mem_streq", "mem_strlen"]
+"std/io.inc" = ["std_write_all"]
+"std/syscall.inc" = ["STD_SYS_WRITE", "STD_STDOUT", "STD_STDERR", "std_exit"]
