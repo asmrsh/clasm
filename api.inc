@@ -2,9 +2,9 @@
 .ifndef ASMR_API_INC
 .equ ASMR_API_INC, 1
 
-.extern clasm_streq                  # in: none | clobber: none | ret: void
-.extern clasm_starts_with            # in: none | clobber: none | ret: void
-.extern clasm_is_flag                # in: none | clobber: none | ret: void
+.extern clasm_streq                  # in: rdi, rsi | clobber: rax, rcx, rsi, rdi | ret: rax
+.extern clasm_starts_with            # in: rdi, rsi | clobber: rax, rcx, rsi, rdi | ret: rax
+.extern clasm_is_flag                # in: rdi | clobber: rax | ret: rax
 .extern clasm_getenv                 # in: rdi, rsi | clobber: rax, rcx, rdx, rsi, rdi, r8, r9, r10, r11 | ret: rax
 .extern clasm_has_flag               # in: rdi, rsi, rdx | clobber: rax, rcx, rdx, rsi, rdi, r8, r9, r10, r11 | ret: rax
 .extern clasm_get_opt                # in: rdi, rsi, rdx | clobber: rax, rcx, rdx, rsi, rdi, r8, r9, r10, r11 | ret: rax

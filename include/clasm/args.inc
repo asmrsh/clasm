@@ -34,17 +34,17 @@
 # Callable COMDAT functions (delegating string ops to mem)
 .gas_comdat clasm_streq
 .globl clasm_streq
-clasm_streq:
+clasm_streq: # asmr-api: in: rdi, rsi | clobber: rax, rcx, rsi, rdi | ret: rax
     jmp    mem_streq
 
 .gas_comdat clasm_starts_with
 .globl clasm_starts_with
-clasm_starts_with:
+clasm_starts_with: # asmr-api: in: rdi, rsi | clobber: rax, rcx, rsi, rdi | ret: rax
     jmp    mem_starts_with
 
 .gas_comdat clasm_is_flag
 .globl clasm_is_flag
-clasm_is_flag:
+clasm_is_flag: # asmr-api: in: rdi | clobber: rax | ret: rax
     clasm_is_flag_body
     ret
 
