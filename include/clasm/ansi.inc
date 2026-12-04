@@ -55,7 +55,7 @@ clasm_print_ok:
     popq  %r12
     jmp   std_write_all
 
-.section .rodata.clasm_print_err,"aG",@progbits,clasm_print_err,comdat
+.gas_rodata_comdat clasm_print_err
 .Lclasm_err:     .ascii "\033[31m✗\033[0m "
 .Lclasm_err_end: .ascii "\n"
 
