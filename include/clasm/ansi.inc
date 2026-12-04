@@ -42,7 +42,7 @@
     movl  $1, %edx
 .endm
 
-.section .rodata.clasm_print_ok,"aG",@progbits,clasm_print_ok,comdat
+.gas_rodata_comdat clasm_print_ok
 .Lclasm_ok:     .ascii "\033[32m✓\033[0m "
 .Lclasm_ok_end: .ascii "\n"
 

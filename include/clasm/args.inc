@@ -3,6 +3,7 @@
 
 .ifndef CLASM_ARGS_INC
 .equ CLASM_ARGS_INC, 1
+.include "gas-macros/stack.inc"
 
 .include "gas-macros/elf.inc"
 
@@ -51,9 +52,7 @@ clasm_is_flag:
 .gas_comdat clasm_getenv
 .globl clasm_getenv
 clasm_getenv:
-    pushq %r12
-    pushq %r13
-    pushq %r14
+    gas_push r12, r13, r14
     movq  %rdi, %r12
     movq  %rsi, %r13
     movq  %rsi, %rdi
@@ -76,9 +75,7 @@ clasm_getenv:
     movq  (%r12), %rax
     addq  %r14, %rax
 4:
-    popq  %r14
-    popq  %r13
-    popq  %r12
+    gas_pop r14, r13, r12
     ret
 
 # Locate an exact match in argv. Reserve trailing slots for option values.
@@ -104,10 +101,7 @@ clasm_getenv:
 .gas_comdat clasm_has_flag
 .globl clasm_has_flag
 clasm_has_flag:
-    pushq %r12
-    pushq %r13
-    pushq %r14
-    pushq %r15
+    gas_push r12, r13, r14, r15
     subq  $8, %rsp
     clasm_find_argv 0, 1f, 2f
 1:
@@ -117,20 +111,14 @@ clasm_has_flag:
     xorl  %eax, %eax
 3:
     addq  $8, %rsp
-    popq  %r15
-    popq  %r14
-    popq  %r13
-    popq  %r12
+    gas_pop r15, r14, r13, r12
     ret
 
 # rdi = argc, rsi = argv, rdx = opt_cstr (e.g. "--assembler") -> rax = next arg ptr or 0
 .gas_comdat clasm_get_opt
 .globl clasm_get_opt
 clasm_get_opt:
-    pushq %r12
-    pushq %r13
-    pushq %r14
-    pushq %r15
+    gas_push r12, r13, r14, r15
     subq  $8, %rsp
     clasm_find_argv 1, 1f, 2f
 1:
@@ -140,10 +128,7 @@ clasm_get_opt:
     xorl  %eax, %eax
 3:
     addq  $8, %rsp
-    popq  %r15
-    popq  %r14
-    popq  %r13
-    popq  %r12
+    gas_pop r15, r14, r13, r12
     ret
 
 .purgem clasm_find_argv
