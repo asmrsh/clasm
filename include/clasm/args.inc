@@ -64,7 +64,7 @@ clasm_getenv:
     testq %rdi, %rdi
     jz    2f
     movq  %r13, %rsi
-    call  clasm_starts_with
+    call  mem_starts_with
     testl %eax, %eax
     jnz   3f
     addq  $8, %r12
@@ -81,6 +81,25 @@ clasm_getenv:
     popq  %r12
     ret
 
+# Locate an exact match in argv. Reserve trailing slots for option values.
+.macro clasm_find_argv trailing, found, missing
+    movq  %rdi, %r12
+    movq  %rsi, %r13
+    movq  %rdx, %r14
+    movq  $1, %r15
+1:
+    leaq  \trailing(%r15), %rax
+    cmpq  %r12, %rax
+    jge   \missing
+    movq  (%r13,%r15,8), %rdi
+    movq  %r14, %rsi
+    call  mem_streq
+    testl %eax, %eax
+    jnz   \found
+    incq  %r15
+    jmp   1b
+.endm
+
 # rdi = argc, rsi = argv, rdx = flag_cstr -> rax = 1 if present else 0
 .gas_comdat clasm_has_flag
 .globl clasm_has_flag
@@ -89,26 +108,15 @@ clasm_has_flag:
     pushq %r13
     pushq %r14
     pushq %r15
-    movq  %rdi, %r12
-    movq  %rsi, %r13
-    movq  %rdx, %r14
-    movq  $1, %r15
+    subq  $8, %rsp
+    clasm_find_argv 0, 1f, 2f
 1:
-    cmpq  %r12, %r15
-    jge   2f
-    movq  (%r13,%r15,8), %rdi
-    movq  %r14, %rsi
-    call  clasm_streq
-    testl %eax, %eax
-    jnz   3f
-    incq  %r15
-    jmp   1b
+    movl  $1, %eax
+    jmp   3f
 2:
     xorl  %eax, %eax
-    jmp   4f
 3:
-    movl  $1, %eax
-4:
+    addq  $8, %rsp
     popq  %r15
     popq  %r14
     popq  %r13
@@ -123,32 +131,21 @@ clasm_get_opt:
     pushq %r13
     pushq %r14
     pushq %r15
-    movq  %rdi, %r12
-    movq  %rsi, %r13
-    movq  %rdx, %r14
-    movq  $1, %r15
+    subq  $8, %rsp
+    clasm_find_argv 1, 1f, 2f
 1:
-    leaq  1(%r15), %rax
-    cmpq  %r12, %rax
-    jge   2f
-    movq  (%r13,%r15,8), %rdi
-    movq  %r14, %rsi
-    call  clasm_streq
-    testl %eax, %eax
-    jnz   3f
-    incq  %r15
-    jmp   1b
-2:
-    xorq  %rax, %rax
-    jmp   4f
-3:
     movq  8(%r13,%r15,8), %rax
-4:
+    jmp   3f
+2:
+    xorl  %eax, %eax
+3:
+    addq  $8, %rsp
     popq  %r15
     popq  %r14
     popq  %r13
     popq  %r12
     ret
 
+.purgem clasm_find_argv
 .text
 .endif

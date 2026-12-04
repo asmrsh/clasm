@@ -24,34 +24,50 @@
     syscall
 .endm
 
-.gas_rodata_comdat clasm_ansi_str
-.Lclasm_ok_pfx:  .asciz "\033[32m✓\033[0m "
-.Lclasm_err_pfx: .asciz "\033[31m✗\033[0m "
-.Lclasm_nl:      .asciz "\n"
+# Keep three writes and return the result of writing the trailing newline.
+.macro clasm_print_line fd, text
+    movq  %rdi, %r12
+    movl  $\fd, %edi
+    leaq  \text(%rip), %rsi
+    movl  $(\text\()_end - \text), %edx
+    call  std_write_all
+    movq  %r12, %rdi
+    call  mem_strlen
+    movq  %rax, %rdx
+    movq  %r12, %rsi
+    movl  $\fd, %edi
+    call  std_write_all
+    movl  $\fd, %edi
+    leaq  \text\()_end(%rip), %rsi
+    movl  $1, %edx
+.endm
+
+.section .rodata.clasm_print_ok,"aG",@progbits,clasm_print_ok,comdat
+.Lclasm_ok:     .ascii "\033[32m✓\033[0m "
+.Lclasm_ok_end: .ascii "\n"
 
 # rdi = cstr message -> prints "✓ <msg>\n" to stdout
 .gas_comdat clasm_print_ok
 .globl clasm_print_ok
 clasm_print_ok:
-    pushq %rdi
-    leaq  .Lclasm_ok_pfx(%rip), %rdi
-    call  std_print
-    popq  %rdi
-    call  std_print
-    leaq  .Lclasm_nl(%rip), %rdi
-    jmp   std_print
+    pushq %r12
+    clasm_print_line STD_STDOUT, .Lclasm_ok
+    popq  %r12
+    jmp   std_write_all
+
+.section .rodata.clasm_print_err,"aG",@progbits,clasm_print_err,comdat
+.Lclasm_err:     .ascii "\033[31m✗\033[0m "
+.Lclasm_err_end: .ascii "\n"
 
 # rdi = cstr message -> prints "✗ <msg>\n" to stderr
 .gas_comdat clasm_print_err
 .globl clasm_print_err
 clasm_print_err:
-    pushq %rdi
-    leaq  .Lclasm_err_pfx(%rip), %rdi
-    call  std_eprint
-    popq  %rdi
-    call  std_eprint
-    leaq  .Lclasm_nl(%rip), %rdi
-    jmp   std_eprint
+    pushq %r12
+    clasm_print_line STD_STDERR, .Lclasm_err
+    popq  %r12
+    jmp   std_write_all
 
+.purgem clasm_print_line
 .text
 .endif

@@ -1,6 +1,6 @@
 [package]
 name = "clasm"
-version = "0.4.1"
+version = "0.4.2"
 kind = "lib"
 include = "include"
 src = "src"
@@ -25,3 +25,4 @@ gas-macros = "^0.1.2"
 
 [reuse]
 bundle = true
+constant_prefixes = ["CLASM_"]
