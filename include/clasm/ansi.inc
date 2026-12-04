@@ -49,9 +49,10 @@
 .Lclasm_ok:     .ascii "\033[32m✓\033[0m "
 .Lclasm_ok_end: .ascii "\n"
 
+.globl clasm_print_ok, clasm_print_err
+
 # rdi = cstr message -> prints "✓ <msg>\n" to stdout
 .gas_comdat clasm_print_ok
-.globl clasm_print_ok
 clasm_print_ok:
     clasm_print_line STD_STDOUT, .Lclasm_ok
 
@@ -61,7 +62,6 @@ clasm_print_ok:
 
 # rdi = cstr message -> prints "✗ <msg>\n" to stderr
 .gas_comdat clasm_print_err
-.globl clasm_print_err
 clasm_print_err:
     clasm_print_line STD_STDERR, .Lclasm_err
 

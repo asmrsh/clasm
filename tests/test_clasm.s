@@ -18,7 +18,7 @@ argv: .quad message, option, message, dangling
 .text
 .macro check_route expected, argument
     leaq \argument(%rip), %rdi
-    call .Lroute
+    call clasm_test_route
     cmpl $\expected, %eax
     jne .Lfail
 .endm
@@ -57,7 +57,8 @@ _start:
 .Lfail:
     std_exit $1
 
-.Lroute:
+.type clasm_test_route,@function
+clasm_test_route:
     clasm_help_version_prefix %rdi, .Lhelp, .Lversion, .Lpositional, .Lshort, .Llong
 .set .Lroute_value, 1
 .irp route, help, version, positional, short, long
@@ -66,3 +67,4 @@ _start:
     ret
     .set .Lroute_value, .Lroute_value + 1
 .endr
+.size clasm_test_route,.-clasm_test_route
