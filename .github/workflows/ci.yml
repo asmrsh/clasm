@@ -13,7 +13,16 @@ jobs:
       - uses: asmrsh/setup-asmr@354fedaac97ec98f6966ea189d4ca3938333585a # v1.0.0
         with:
           sync: true
+      - name: Build & Test
+        run: |
+          asmr build
+          mkdir -p build
+          as --fatal-warnings -I include -I .asmr/include tests/test_clasm.s -o build/test_clasm.o
+          ld -nostdlib -static build/test_clasm.o .asmr/lib/libasmr-reuse.a -o build/test_clasm
+          ./build/test_clasm
       - name: Safety & Style Check
         run: |
-          asff check
+          asff check include
+          # Fixtures use explicit include paths in Build & Test and an executable's _start.
+          (cd tests && asff check --no-asm .)
           asff format --check
